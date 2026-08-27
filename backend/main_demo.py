@@ -35,13 +35,14 @@ async def lifespan(app: FastAPI):
     logger.info("=" * 80)
     logger.info("")
     logger.info("⚠️  Running in DEMO mode - no audio hardware required")
-    logger.info("📋 Will simulate meeting questions every 30 seconds")
+    logger.info("💰 Cost-optimized: Haiku model + local question filter")
+    logger.info("📋 Simulating questions every 45 seconds")
     logger.info(f"🤖 Using Claude model: {settings.claude_model}")
     
     if settings.anthropic_api_key:
-        logger.info("✅ API key configured - AI answers enabled")
+        logger.info("✅ API key configured - real AI answers enabled")
     else:
-        logger.warning("⚠️  No API key - will show mock answers only")
+        logger.warning("⚠️  No API key - FREE mock answers (no Claude cost)")
     logger.info("")
     
     # Only create QA engine if we have an API key
@@ -49,12 +50,14 @@ async def lifespan(app: FastAPI):
         qa_engine = QAEngine(
             api_key=settings.anthropic_api_key,
             model=settings.claude_model,
-            max_tokens=settings.max_answer_tokens
+            max_tokens=settings.max_answer_tokens,
+            dedup_minutes=settings.dedup_minutes,
         )
     else:
         qa_engine = None
     
-    demo_simulator = DemoAudioSimulator(interval=30.0)
+    # Slower interval = fewer simulated events while testing
+    demo_simulator = DemoAudioSimulator(interval=45.0)
     await demo_simulator.start(on_transcript_ready=analyze_transcript)
     
     logger.info(f"✅ Server ready on http://{settings.host}:{settings.port}")
@@ -80,12 +83,27 @@ async def analyze_transcript(transcript: str):
     if qa_engine:
         result = await qa_engine.process_transcript(transcript)
     else:
-        # Mock answer for demo mode without API key
+        # Free local mock answers (zero API cost)
         from datetime import datetime
+        MOCK = {
+            "What is the deadline for this project?":
+                "Target ship date is end of this sprint. Confirm with the PM for the exact day.",
+            "Can someone explain the budget allocation?":
+                "Rough split: ~40% engineering, ~30% go-to-market, ~30% ops. Ask finance for the latest sheet.",
+            "How do we handle the integration with the legacy system?":
+                "Use the existing adapter layer; wrap new calls behind feature flags and migrate gradually.",
+            "What are the key milestones for Q3?":
+                "Beta, security review, then GA. Exact dates are on the roadmap board.",
+            "Who is responsible for the security audit?":
+                "Security owns the audit; engineering provides evidence and remediations.",
+        }
         result = {
             "question": transcript,
-            "answer": f"[Demo Mode] This is a simulated answer to: '{transcript}'. In production, Claude AI would provide an intelligent response here.",
-            "timestamp": datetime.now().isoformat()
+            "answer": MOCK.get(
+                transcript,
+                "Short answer: check the shared notes or ask the owner in chat — this is a free local demo reply.",
+            ),
+            "timestamp": datetime.now().isoformat(),
         }
     
     if result:
@@ -125,7 +143,7 @@ async def get_index():
     
     demo_banner = """
     <div style="position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 10px; text-align: center; font-weight: bold; z-index: 9999; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-        🎭 DEMO MODE - Simulating questions every 30 seconds
+        🎭 DEMO · FREE local mode · questions every 45s · add API key for Haiku answers
     </div>
     <style>
         .container { margin-top: 60px; }
@@ -166,13 +184,17 @@ async def websocket_endpoint(websocket: WebSocket):
 @app.get("/health")
 async def health_check():
     """Health check endpoint."""
-    return {
+    payload = {
         "status": "healthy",
         "mode": "demo",
+        "cost_mode": "free_mock" if not qa_engine else "haiku_api",
         "connections": len(active_connections),
         "model": settings.claude_model,
-        "demo_questions": len(DemoAudioSimulator.DEMO_QUESTIONS)
+        "demo_questions": len(DemoAudioSimulator.DEMO_QUESTIONS),
     }
+    if qa_engine:
+        payload["qa_stats"] = qa_engine.stats()
+    return payload
 
 
 @app.post("/demo/trigger")

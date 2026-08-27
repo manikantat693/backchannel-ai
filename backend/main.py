@@ -40,11 +40,18 @@ async def lifespan(app: FastAPI):
     logger.info(f"Whisper model: {settings.whisper_model_size}")
     logger.info(f"Claude model: {settings.claude_model}")
     
+    if not settings.anthropic_api_key:
+        raise RuntimeError(
+            "ANTHROPIC_API_KEY is required for production mode. "
+            "Set it in .env, or run demo mode: python3 backend/main_demo.py"
+        )
+
     transcriber = Transcriber(model_size=settings.whisper_model_size)
     qa_engine = QAEngine(
         api_key=settings.anthropic_api_key,
         model=settings.claude_model,
-        max_tokens=settings.max_answer_tokens
+        max_tokens=settings.max_answer_tokens,
+        dedup_minutes=settings.dedup_minutes,
     )
     vad = VoiceActivityDetector(threshold=settings.vad_threshold)
     vad.start()

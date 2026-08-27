@@ -1,5 +1,4 @@
-"""Configuration management for Backchannel AI."""
-import os
+"""Configuration management for Backchannel AI — defaults tuned for low cost."""
 import platform
 from pathlib import Path
 from typing import Optional
@@ -7,31 +6,41 @@ from pydantic_settings import BaseSettings
 from pydantic import Field
 
 
+# Resolve .env from project root even when launched from backend/
+_ROOT = Path(__file__).resolve().parent.parent
+_ENV_FILE = _ROOT / ".env"
+
+
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     anthropic_api_key: Optional[str] = Field(None, env="ANTHROPIC_API_KEY")
     audio_device_name: Optional[str] = Field(None, env="AUDIO_DEVICE_NAME")
-    whisper_model_size: str = Field("base", env="WHISPER_MODEL_SIZE")
+    # tiny = fastest & free (local). base only if you need more accuracy.
+    whisper_model_size: str = Field("tiny", env="WHISPER_MODEL_SIZE")
     
     host: str = Field("0.0.0.0", env="HOST")
     port: int = Field(8000, env="PORT")
     
-    chunk_duration_seconds: float = Field(5.0, env="CHUNK_DURATION_SECONDS")
+    # Longer chunks = fewer Whisper cycles and fewer Claude calls
+    chunk_duration_seconds: float = Field(8.0, env="CHUNK_DURATION_SECONDS")
     sample_rate: int = Field(16000, env="SAMPLE_RATE")
     
-    vad_threshold: float = Field(0.5, env="VAD_THRESHOLD")
+    vad_threshold: float = Field(0.02, env="VAD_THRESHOLD")
     vad_sample_rate: int = Field(16000, env="VAD_SAMPLE_RATE")
     
-    claude_model: str = Field("claude-sonnet-4-20250514", env="CLAUDE_MODEL")
-    max_answer_tokens: int = Field(150, env="MAX_ANSWER_TOKENS")
+    # Haiku is ~10–20× cheaper than Sonnet for this use case
+    claude_model: str = Field("claude-haiku-4-5-20251001", env="CLAUDE_MODEL")
+    max_answer_tokens: int = Field(80, env="MAX_ANSWER_TOKENS")
+    dedup_minutes: float = Field(5.0, env="DEDUP_MINUTES")
     
     log_level: str = Field("INFO", env="LOG_LEVEL")
     
     class Config:
-        env_file = ".env"
+        env_file = str(_ENV_FILE) if _ENV_FILE.exists() else ".env"
         env_file_encoding = "utf-8"
         case_sensitive = False
+        extra = "ignore"
 
 
 def get_default_audio_device() -> str:

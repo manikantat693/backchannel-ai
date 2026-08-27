@@ -2,6 +2,23 @@
 
 **Innovative, lightweight real-time meeting assistant** that listens to your meeting audio, detects questions, and delivers AI-generated answers to your phone with text-to-speech.
 
+## 💰 Cost-optimized by default
+
+- **Claude Haiku** (not Sonnet) for short answers
+- **Local Whisper `tiny`** — free on-device STT
+- **Local question filter** — skips Claude when the chunk isn’t a question
+- **5‑minute dedup** — no repeat API charges
+- **Demo mode** — `$0` with mock answers (no API key)
+
+See [docs/COST.md](docs/COST.md).
+
+### Run locally (free demo)
+
+```bash
+python3 backend/main_demo.py
+# open http://localhost:8000
+```
+
 ## ✨ Key Features
 
 - **Real-time Question Detection** - Automatically identifies questions in meeting audio
