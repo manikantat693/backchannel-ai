@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Backchannel AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 0.9em;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status.connected .status-dot {
+            background: #44ff44;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .speed-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .speed-btn {
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .speed-btn:active {
+            transform: scale(0.95);
+        }
+
+        .speed-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            border-color: #fff;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .toggle-btn.active {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            border-color: #fff;
+        }
+
+        .qa-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .qa-card {
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .qa-timestamp {
+            font-size: 0.75em;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .qa-question {
+            font-size: 0.95em;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(102,126,234,0.1);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .qa-answer {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .speak-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .speak-btn:active {
+            transform: scale(0.95);
+        }
+
+        .speak-btn.speaking {
+            background: #ff4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1em;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.95);
+            color: #333;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            font-weight: 500;
+            animation: slideInRight 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎙️ Backchannel AI</h1>
+            <div class="status" id="status">
+                <span class="status-dot"></span>
+                <span>Connecting...</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label class="control-label">Speech Speed</label>
+                <div class="speed-buttons">
+                    <button class="speed-btn" data-speed="0.7">Slow<br>0.7×</button>
+                    <button class="speed-btn" data-speed="0.85">Medium-Slow<br>0.85×</button>
+                    <button class="speed-btn active" data-speed="1.0">Normal<br>1.0×</button>
+                    <button class="speed-btn" data-speed="1.3">Fast<br>1.3×</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Auto-Speak</label>
+                <div class="toggle-group">
+                    <button class="toggle-btn active" id="autoSpeakOn">ON</button>
+                    <button class="toggle-btn" id="autoSpeakOff">OFF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-feed" id="qaFeed">
+            <div class="empty-state">
+                <div class="empty-state-icon">👂</div>
+                <div>Listening for questions...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let reconnectInterval = null;
+        let speechRate = 1.0;
+        let autoSpeak = true;
+        let qaHistory = [];
+
+        function connect() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+            
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log('Connected to server');
+                updateStatus(true);
+                clearInterval(reconnectInterval);
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                console.log('Received:', message);
+
+                if (message.type === 'qa') {
+                    addQA(message.data);
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+
+            ws.onclose = () => {
+                console.log('Disconnected from server');
+                updateStatus(false);
+                scheduleReconnect();
+            };
+        }
+
+        function scheduleReconnect() {
+            if (reconnectInterval) return;
+            
+            reconnectInterval = setInterval(() => {
+                if (ws.readyState === WebSocket.CLOSED) {
+                    console.log('Attempting to reconnect...');
+                    connect();
+                }
+            }, 3000);
+        }
+
+        function updateStatus(connected) {
+            const status = document.getElementById('status');
+            const statusText = status.querySelector('span:last-child');
+            
+            if (connected) {
+                status.classList.add('connected');
+                statusText.textContent = 'Connected';
+            } else {
+                status.classList.remove('connected');
+                statusText.textContent = 'Disconnected';
+            }
+        }
+
+        function addQA(qaData) {
+            const feed = document.getElementById('qaFeed');
+            
+            if (feed.querySelector('.empty-state')) {
+                feed.innerHTML = '';
+            }
+
+            qaHistory.unshift(qaData);
+
+            const card = document.createElement('div');
+            card.className = 'qa-card';
+            
+            const timestamp = new Date(qaData.timestamp).toLocaleTimeString();
+            
+            card.innerHTML = `
+                <div class="qa-timestamp">${timestamp}</div>
+                <div class="qa-question">${escapeHtml(qaData.question)}</div>
+                <div class="qa-answer">${escapeHtml(qaData.answer)}</div>
+                <button class="speak-btn" onclick="speakAnswer(this, '${escapeHtml(qaData.answer).replace(/'/g, "\\'")}')">
+                    🔊 Speak
+                </button>
+            `;
+
+            feed.insertBefore(card, feed.firstChild);
+
+            if (autoSpeak) {
+                setTimeout(() => {
+                    const btn = card.querySelector('.speak-btn');
+                    speakAnswer(btn, qaData.answer);
+                }, 300);
+            }
+
+            showNotification('New answer received!');
+        }
+
+        function speakAnswer(btn, text) {
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                btn.textContent = '🔊 Speak';
+                btn.classList.remove('speaking');
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = speechRate;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+
+            utterance.onstart = () => {
+                btn.textContent = '⏸ Stop';
+                btn.classList.add('speaking');
+            };
+
+            utterance.onend = () => {
+                btn.textContent = '🔊 Speak';
+                btn.classList.remove('speaking');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                speechRate = parseFloat(btn.dataset.speed);
+            });
+        });
+
+        document.getElementById('autoSpeakOn').addEventListener('click', () => {
+            autoSpeak = true;
+            document.getElementById('autoSpeakOn').classList.add('active');
+            document.getElementById('autoSpeakOff').classList.remove('active');
+        });
+
+        document.getElementById('autoSpeakOff').addEventListener('click', () => {
+            autoSpeak = false;
+            document.getElementById('autoSpeakOff').classList.add('active');
+            document.getElementById('autoSpeakOn').classList.remove('active');
+        });
+
+        connect();
+    </script>
+</body>
+</html>
