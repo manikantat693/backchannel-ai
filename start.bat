@@ -29,12 +29,13 @@ call venv\Scripts\activate
 
 echo Configuration looks good!
 echo.
+echo Tip: run list_devices.bat first to confirm CABLE Output is visible.
 echo Connect your phone to: http://YOUR-LOCAL-IP:8000
 echo (Find your IP with: ipconfig)
 echo.
-echo Starting server...
+echo Starting LIVE server (system audio)...
 echo.
 
-REM Start the server
+REM Start the LIVE server (not demo)
 cd backend
 python main.py

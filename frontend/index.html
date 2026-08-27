@@ -287,7 +287,7 @@
         <div class="qa-feed" id="qaFeed">
             <div class="empty-state">
                 <div class="empty-state-icon">👂</div>
-                <div>Listening for questions...</div>
+                <div>LIVE — waiting for system audio…</div>
             </div>
         </div>
     </div>
@@ -309,6 +309,7 @@
                 console.log('Connected to server');
                 updateStatus(true);
                 clearInterval(reconnectInterval);
+                reconnectInterval = null;
             };
 
             ws.onmessage = (event) => {
@@ -317,6 +318,14 @@
 
                 if (message.type === 'qa') {
                     addQA(message.data);
+                } else if (message.type === 'transcript') {
+                    addTranscript(message.data);
+                } else if (message.type === 'connected' && message.status) {
+                    if (message.status.audio_error) {
+                        updateStatus(true, 'Audio error');
+                    } else if (message.status.listening) {
+                        updateStatus(true, 'Listening');
+                    }
                 }
             };
 
@@ -342,25 +351,48 @@
             }, 3000);
         }
 
-        function updateStatus(connected) {
+        function updateStatus(connected, label) {
             const status = document.getElementById('status');
             const statusText = status.querySelector('span:last-child');
             
             if (connected) {
                 status.classList.add('connected');
-                statusText.textContent = 'Connected';
+                statusText.textContent = label || 'Connected';
             } else {
                 status.classList.remove('connected');
                 statusText.textContent = 'Disconnected';
             }
         }
 
-        function addQA(qaData) {
-            const feed = document.getElementById('qaFeed');
-            
+        function clearEmptyState(feed) {
             if (feed.querySelector('.empty-state')) {
                 feed.innerHTML = '';
             }
+        }
+
+        function addTranscript(data) {
+            const feed = document.getElementById('qaFeed');
+            clearEmptyState(feed);
+
+            const card = document.createElement('div');
+            card.className = 'qa-card';
+            card.style.opacity = '0.85';
+            const timestamp = new Date(data.timestamp).toLocaleTimeString();
+            card.innerHTML = `
+                <div class="qa-timestamp">${timestamp} · live transcript</div>
+                <div class="qa-answer" style="font-weight:400;font-size:1em;">${escapeHtml(data.text)}</div>
+            `;
+            feed.insertBefore(card, feed.firstChild);
+
+            // Keep feed from growing forever
+            while (feed.children.length > 40) {
+                feed.removeChild(feed.lastChild);
+            }
+        }
+
+        function addQA(qaData) {
+            const feed = document.getElementById('qaFeed');
+            clearEmptyState(feed);
 
             qaHistory.unshift(qaData);
 
@@ -368,23 +400,21 @@
             card.className = 'qa-card';
             
             const timestamp = new Date(qaData.timestamp).toLocaleTimeString();
+            const answerEsc = escapeHtml(qaData.answer);
             
             card.innerHTML = `
-                <div class="qa-timestamp">${timestamp}</div>
+                <div class="qa-timestamp">${timestamp} · answer</div>
                 <div class="qa-question">${escapeHtml(qaData.question)}</div>
-                <div class="qa-answer">${escapeHtml(qaData.answer)}</div>
-                <button class="speak-btn" onclick="speakAnswer(this, '${escapeHtml(qaData.answer).replace(/'/g, "\\'")}')">
-                    🔊 Speak
-                </button>
+                <div class="qa-answer">${answerEsc}</div>
+                <button class="speak-btn" type="button">🔊 Speak</button>
             `;
+            const btn = card.querySelector('.speak-btn');
+            btn.addEventListener('click', () => speakAnswer(btn, qaData.answer));
 
             feed.insertBefore(card, feed.firstChild);
 
             if (autoSpeak) {
-                setTimeout(() => {
-                    const btn = card.querySelector('.speak-btn');
-                    speakAnswer(btn, qaData.answer);
-                }, 300);
+                setTimeout(() => speakAnswer(btn, qaData.answer), 300);
             }
 
             showNotification('New answer received!');

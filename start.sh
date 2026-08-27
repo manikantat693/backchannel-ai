@@ -32,10 +32,11 @@ LOCAL_IP=$(ifconfig | grep "inet " | grep -v 127.0.0.1 | awk '{print $2}' | head
 
 echo "✅ Configuration looks good!"
 echo ""
+echo "Tip: ./list_devices.sh  — confirm CABLE Output / BlackHole"
 echo "📱 Connect your phone to: http://${LOCAL_IP}:8000"
 echo ""
-echo "Starting server..."
+echo "Starting LIVE server (system audio)..."
 echo ""
 
-# Start the server
+# Start the LIVE server (not demo)
 cd backend && python3 main.py

@@ -15,15 +15,17 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     anthropic_api_key: Optional[str] = Field(None, env="ANTHROPIC_API_KEY")
-    audio_device_name: Optional[str] = Field(None, env="AUDIO_DEVICE_NAME")
+    # Match by substring — e.g. "CABLE Output" or "CABLE Output (VB-Audio Virtual Cable)"
+    audio_device_name: str = Field("CABLE Output", env="AUDIO_DEVICE_NAME")
     # tiny = fastest & free (local). base only if you need more accuracy.
     whisper_model_size: str = Field("tiny", env="WHISPER_MODEL_SIZE")
     
     host: str = Field("0.0.0.0", env="HOST")
     port: int = Field(8000, env="PORT")
     
-    # Longer chunks = fewer Whisper cycles and fewer Claude calls
-    chunk_duration_seconds: float = Field(8.0, env="CHUNK_DURATION_SECONDS")
+    # Rolling Whisper window: 5s with 1s overlap (hop = 4s)
+    chunk_duration_seconds: float = Field(5.0, env="CHUNK_DURATION_SECONDS")
+    audio_overlap_seconds: float = Field(1.0, env="AUDIO_OVERLAP_SECONDS")
     sample_rate: int = Field(16000, env="SAMPLE_RATE")
     
     vad_threshold: float = Field(0.02, env="VAD_THRESHOLD")
@@ -44,24 +46,20 @@ class Settings(BaseSettings):
 
 
 def get_default_audio_device() -> str:
-    """Auto-detect the appropriate audio device based on OS."""
+    """OS-aware fallback when AUDIO_DEVICE_NAME is empty."""
     system = platform.system()
-    
-    if system == "Darwin":  # macOS
+    if system == "Darwin":
         return "BlackHole 2ch"
-    elif system == "Windows":
-        return "CABLE Output (VB-Audio Virtual Cable)"
-    elif system == "Linux":
+    if system == "Windows":
+        return "CABLE Output"
+    if system == "Linux":
         return "pulse"
-    
-    return "default"
+    return "CABLE Output"
 
 
 def get_settings() -> Settings:
     """Get application settings with smart defaults."""
     settings = Settings()
-    
-    if not settings.audio_device_name:
+    if not (settings.audio_device_name or "").strip():
         settings.audio_device_name = get_default_audio_device()
-    
     return settings
