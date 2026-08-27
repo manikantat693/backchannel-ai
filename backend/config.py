@@ -10,7 +10,7 @@ from pydantic import Field
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
-    anthropic_api_key: str = Field(..., env="ANTHROPIC_API_KEY")
+    anthropic_api_key: Optional[str] = Field(None, env="ANTHROPIC_API_KEY")
     audio_device_name: Optional[str] = Field(None, env="AUDIO_DEVICE_NAME")
     whisper_model_size: str = Field("base", env="WHISPER_MODEL_SIZE")
     
