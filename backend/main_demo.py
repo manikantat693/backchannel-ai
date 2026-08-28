@@ -1,3 +1,7 @@
+"""LEGACY — offline dev server without audio hardware.
+
+Users: run run_live.bat (Windows) or ./run_live.sh (Mac) on your laptop instead.
+"""
 """Demo version of Backchannel AI that works without audio hardware."""
 import asyncio
 import logging

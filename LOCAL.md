@@ -1,57 +1,39 @@
 # Backchannel AI — LOCAL ONLY
 
-> **Run on your laptop.** This app needs VB-Cable (Windows) or BlackHole (Mac) on your machine.  
-> **Do not run `main.py` or audio capture in a cloud agent VM** — there is no system audio there.
-
-## Windows (your setup)
+## Run the app (your laptop)
 
 ```bat
 setup.bat
 run_live.bat
 ```
 
-Then open **http://localhost:8000**
+Open **http://localhost:8000**
 
-Full steps: **[WINDOWS_SETUP.md](WINDOWS_SETUP.md)**
+Sound: **Output** → VB-Cable speakers · **Input** → CABLE Output
 
-## macOS
+---
 
-```bash
-./setup.sh
-./run_live.sh
-```
+## Cursor: avoid Cloud / Mobile agents (saves tokens)
 
-## What runs locally
+The **Cloud** and **From Mobile** badges on an old chat mean that session ran on **Cursor's remote VM** — not that this repo requires cloud.
 
-| Component | Where |
-|-----------|--------|
-| VB-Cable / BlackHole | Your OS |
-| Whisper (faster-whisper) | Your CPU/GPU |
-| FastAPI + web UI | `localhost:8000` |
-| Claude API (optional) | Your API key in `.env` |
+### Use local Cursor instead
 
-## Sound routing (Windows)
+1. **File → Open Folder** → your local `backchannel-ai` folder (clone on disk)
+2. Press **Ctrl+I** → start a **new** Agent chat in the **Editor**
+3. Pick **This PC** — never **Cloud**
+4. **Do not continue** the old "Backchanel ai enhancements" cloud chat — archive it
+5. Run `setup.bat` / `run_live.bat` yourself in Command Prompt
 
-| | Device |
-|---|--------|
-| **Output** | `Speakers (2- VB-Audio Virtual Cable)` |
-| **Input** | `CABLE Output (2- VB-Audio Virtual Cable)` |
+### Optional safety
 
-## Config (`.env`)
+- **Cursor Settings → Agents → Default Environment** → **This PC**
+- **cursor.com/dashboard** → set Cloud Agents spend limit to **$0**
 
-```env
-AUDIO_DEVICE_NAME=CABLE Output
-ANTHROPIC_API_KEY=          # optional — transcription works without it
-```
+### This repo has NO cloud config
 
-## Scripts
+We removed `.cursor/environment.json` so Cursor won't offer a cloud VM setup for this project.
 
-| Script | Purpose |
-|--------|---------|
-| `setup.bat` / `setup.sh` | Install Python deps (once) |
-| `run_live.bat` / `run_live.sh` | List devices + start LIVE server |
-| `list_devices.bat` | Print audio devices only |
+### Mobile app
 
-## For AI / Cursor agents
-
-See **[AGENTS.md](AGENTS.md)** — edit code here; user runs on their machine.
+Cursor on iPhone starts **cloud** agents. For this project, use **Cursor Desktop on your laptop** only.

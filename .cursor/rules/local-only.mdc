@@ -1,0 +1,27 @@
+---
+description: Backchannel AI runs locally only — never use Cloud Agents for this repo
+alwaysApply: true
+---
+
+# Local-only project
+
+This repo must run on the **user's Windows/Mac laptop** with VB-Cable or BlackHole.
+
+## For Cursor Agent
+
+- **Do NOT** start or continue **Cloud Agents** for this project.
+- **Do NOT** run `main.py`, audio capture, or servers in a remote VM.
+- **Only** edit code and tell the user to run locally: `setup.bat` then `run_live.bat` (Windows).
+
+## User runs the app
+
+```bat
+setup.bat
+run_live.bat
+```
+
+Open http://localhost:8000 on their machine — not on a cloud VM.
+
+## Why
+
+Cloud VMs have no VB-Cable, waste Cursor tokens, and localhost on the VM is not reachable from the user's phone.

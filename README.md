@@ -69,11 +69,16 @@ System audio → VB-Cable/BlackHole → Whisper (local) → Claude (optional) �
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-## For developers / Cursor agents
+## For developers / Cursor
 
-This project **must not** be run in cloud VMs for real use. See **[AGENTS.md](AGENTS.md)**.
+**Local Desktop only** — do not use Cloud Agents (saves tokens). See **[LOCAL.md](LOCAL.md)**.
 
-Legacy no-hardware dev server (not for users): `backend/main_demo.py`
+| Badge on old chat | Meaning |
+|-------------------|---------|
+| **Cloud** | That session ran on Cursor's VM — archive it |
+| **From Mobile** | Started from phone — also cloud |
+
+Open folder locally → **Ctrl+I** → **This PC** → run `setup.bat` + `run_live.bat` yourself.
 
 ## License
 

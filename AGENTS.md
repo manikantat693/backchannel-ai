@@ -1,39 +1,40 @@
-# Agent instructions — local-only project
+# Agent instructions — LOCAL ONLY (no Cloud Agents)
 
-## Do NOT run in cloud
+## Do NOT use Cloud Agents for this repo
 
-This repository is **local-machine only**. Cloud agent VMs have:
+The user runs everything on their **Windows laptop**. Cloud Agents:
 
-- No VB-Cable / BlackHole
-- No PortAudio access to the user's meeting audio
-- No meaningful way to test live capture
+- Cost Cursor tokens / API pricing
+- Cannot access VB-Cable
+- Cannot reach the user's phone at localhost
 
-**Never** start `main.py`, `main_demo.py`, or `setup.bat` in a cloud environment expecting it to work for the user.
+**Never** start servers or audio capture in a cloud VM for this project.
 
-## What agents should do
+## What to do
 
-- Edit code, docs, and scripts
-- Commit and push to GitHub
-- Tell the user to run on **their laptop**:
-  - Windows: `setup.bat` then `run_live.bat`
-  - macOS: `./setup.sh` then `./run_live.sh`
+1. Edit code in the repo
+2. Tell the user to run on their machine:
 
-## What agents should not do
+```bat
+setup.bat
+run_live.bat
+```
 
-- Run long-lived servers in cloud to "demo" the app
-- Assume `localhost:8000` on the VM is reachable from the user's phone
-- Use `main_demo.py` as the primary path (legacy dev fallback only)
+## What NOT to do
 
-## User's machine
+- Continue or recommend Cloud Agent / Background Agent sessions
+- Suggest `main_demo.py` for the user (legacy dev only)
+- Run `python backend/main.py` in a remote environment expecting it to work
 
-- OS: Windows with VB-Cable installed
-- Input device: `CABLE Output (2- VB-Audio Virtual Cable)`
-- Output must route to VB-Cable for system audio capture
+## User's Cursor setup
 
-## Entry points (local)
+- **File → Open Folder** (local clone)
+- **Ctrl+I** → new chat on **This PC**
+- Archive old chats labeled **Cloud** / **From Mobile**
+
+## Entry point
 
 | File | Role |
 |------|------|
-| `backend/main.py` | **Production** — live system audio |
-| `backend/main_demo.py` | Legacy — no hardware; not for user testing |
 | `run_live.bat` | User starts here (Windows) |
+| `backend/main.py` | Live VB-Cable capture |
