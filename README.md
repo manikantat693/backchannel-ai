@@ -19,6 +19,10 @@ python3 backend/main_demo.py
 # open http://localhost:8000
 ```
 
+### Windows + VB-Cable (LIVE)
+
+See **[WINDOWS_SETUP.md](WINDOWS_SETUP.md)** — run `setup.bat` once, then `run_live.bat`.
+
 ## ✨ Key Features
 
 - **Real-time Question Detection** - Automatically identifies questions in meeting audio

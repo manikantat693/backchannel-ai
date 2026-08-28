@@ -6,22 +6,15 @@ echo.
 
 REM Check if virtual environment exists
 if not exist "venv\" (
-    echo Virtual environment not found!
-    echo Please run: python -m venv venv
-    echo Then: venv\Scripts\activate
-    echo Then: pip install -r requirements.txt
-    exit /b 1
+    echo Virtual environment not found — running setup.bat...
+    call "%~dp0setup.bat"
+    if errorlevel 1 exit /b 1
 )
 
 REM Check if .env exists
 if not exist ".env" (
-    echo .env file not found!
-    echo Copying .env.example to .env...
+    echo Creating .env from .env.example...
     copy .env.example .env
-    echo.
-    echo Please edit .env and add your ANTHROPIC_API_KEY
-    echo Then run this script again.
-    exit /b 1
 )
 
 REM Activate virtual environment
