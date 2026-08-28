@@ -1,0 +1,6 @@
+{
+  "name": "Backchannel AI (local only)",
+  "description": "Runs on the user's laptop with VB-Cable/BlackHole. Do not run audio capture in cloud agents.",
+  "install": "echo 'Local-only: run setup.bat on Windows or ./setup.sh on Mac'",
+  "start": "echo 'Local-only: run run_live.bat on Windows or ./run_live.sh on Mac'"
+}

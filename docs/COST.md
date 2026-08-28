@@ -17,11 +17,12 @@
 - Demo without API key: **$0**
 - With Haiku: often **well under $0.01 per answered question** (short prompts)
 
-## Demo (free)
+## Demo (legacy, no hardware)
+
+Only for developers without audio hardware. **Users should use `run_live.bat` / `./run_live.sh`.**
 
 ```bash
-python3 backend/main_demo.py
-# open http://localhost:8000
+python3 backend/main_demo.py   # not recommended for real use
 ```
 
 ## Production (low cost)
